@@ -27,7 +27,12 @@ let food = { x: 15, y: 15 };
 let dx = 1;
 let dy = 0;
 let score = 0;
-let highScore = parseInt(localStorage.getItem('snakeHighScore')) || 0;
+let highScore = 0;
+try {
+    highScore = parseInt(localStorage.getItem('snakeHighScore')) || 0;
+} catch (e) {
+    console.warn('无法读取最高分：', e);
+}
 let gameLoop = null;
 let isPaused = false;
 let isGameOver = false;
@@ -49,9 +54,20 @@ function getRandomPosition() {
 }
 
 function spawnFood() {
-    food = getRandomPosition();
-    while (snake.some(segment => segment.x === food.x && segment.y === food.y)) {
+    if (snake.length >= (CANVAS_SIZE / GRID_SIZE) * (CANVAS_SIZE / GRID_SIZE)) {
+        gameOver();
+        return;
+    }
+    
+    let attempts = 0;
+    const maxAttempts = 100;
+    do {
         food = getRandomPosition();
+        attempts++;
+    } while (snake.some(segment => segment.x === food.x && segment.y === food.y) && attempts < maxAttempts);
+    
+    if (attempts >= maxAttempts) {
+        gameOver();
     }
 }
 
@@ -163,7 +179,11 @@ function gameOver() {
     
     if (score > highScore) {
         highScore = score;
-        localStorage.setItem('snakeHighScore', highScore.toString());
+        try {
+            localStorage.setItem('snakeHighScore', highScore.toString());
+        } catch (e) {
+            console.warn('无法保存最高分：', e);
+        }
         highScoreElement.textContent = highScore;
     }
     
@@ -187,6 +207,13 @@ function update() {
 }
 
 function startGame() {
+    startBtn.disabled = true;
+    
+    if (gameLoop) {
+        clearInterval(gameLoop);
+        gameLoop = null;
+    }
+    
     snake = [{ x: 10, y: 10 }];
     dx = 1;
     dy = 0;
@@ -203,7 +230,6 @@ function startGame() {
     const speed = DIFFICULTY_SPEEDS[difficultySelect.value];
     gameLoop = setInterval(update, speed);
     
-    startBtn.disabled = true;
     pauseBtn.disabled = false;
 }
 
@@ -261,9 +287,18 @@ function handleKeyDown(e) {
     }
 }
 
+function changeDifficulty() {
+    if (gameLoop && !isGameOver && !isPaused) {
+        clearInterval(gameLoop);
+        const speed = DIFFICULTY_SPEEDS[difficultySelect.value];
+        gameLoop = setInterval(update, speed);
+    }
+}
+
 startBtn.addEventListener('click', startGame);
 pauseBtn.addEventListener('click', togglePause);
 restartBtn.addEventListener('click', startGame);
+difficultySelect.addEventListener('change', changeDifficulty);
 document.addEventListener('keydown', handleKeyDown);
 
 ctx.fillStyle = '#1a1a2e';
