@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>贪吃蛇游戏</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <header class="game-header">
+            <h1>🐍 贪吃蛇</h1>
+            <div class="game-info">
+                <div class="score">
+                    <span>分数: </span>
+                    <span id="score">0</span>
+                </div>
+                <div class="high-score">
+                    <span>最高分: </span>
+                    <span id="high-score">0</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="game-controls">
+            <select id="difficulty">
+                <option value="easy">简单 (慢)</option>
+                <option value="normal" selected>普通 (中)</option>
+                <option value="hard">困难 (快)</option>
+            </select>
+            <button id="start-btn" class="btn">开始游戏</button>
+            <button id="pause-btn" class="btn" disabled>暂停</button>
+        </div>
+
+        <div class="canvas-wrapper">
+            <canvas id="game-canvas"></canvas>
+        </div>
+
+        <div class="game-rules">
+            <h3>游戏说明</h3>
+            <ul>
+                <li>⬆️ ⬇️ ⬅️ ➡️ 使用方向键控制蛇的移动方向</li>
+                <li>🍎 吃到苹果可以增加分数并让蛇变长</li>
+                <li>💀 碰到墙壁或蛇身时游戏结束</li>
+                <li>⏸️ 按空格键可以暂停/继续游戏</li>
+            </ul>
+        </div>
+
+        <div id="game-over" class="modal hidden">
+            <div class="modal-content">
+                <h2>游戏结束!</h2>
+                <p>你的得分: <span id="final-score">0</span></p>
+                <button id="restart-btn" class="btn">重新开始</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
